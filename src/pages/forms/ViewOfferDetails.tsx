@@ -32,7 +32,7 @@ const ViewOfferDetails = () => {
         <div className="flex items-center justify-between mb-6">
           <Button 
             variant="ghost" 
-            onClick={() => navigate('/dashboard/company')}
+            onClick={() => navigate('/dashboard/gerant_entreprise')}
             className="mr-4"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -132,7 +132,7 @@ const ViewOfferDetails = () => {
             <div className="flex space-x-4">
               <Button 
                 className="bg-gradient-primary"
-                onClick={() => navigate('/dashboard/company')}
+                onClick={() => navigate('/dashboard/gerant_entreprise')}
               >
                 <Users className="w-4 h-4 mr-2" />
                 Voir les candidatures ({offerData.candidates})

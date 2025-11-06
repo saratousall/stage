@@ -6,27 +6,69 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { apiPost } from "@/lib/apiClient";
 
 const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    email: "",
+    username: "",
     password: "",
-    role: "student" as "student" | "professor" | "company"
+    role: "student" as "student" | "professor" | "gerant_entreprise",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Simulation de connexion
-    toast({
-      title: "Connexion réussie",
-      description: `Bienvenue dans votre espace ${formData.role === 'student' ? 'étudiant' : formData.role === 'professor' ? 'professeur' : 'entreprise'} !`,
-    });
-    
-    // Redirection vers le dashboard avec le rôle
-    navigate(`/dashboard/${formData.role}`);
+    setIsLoading(true);
+
+    try {
+      const response = await apiPost<{
+        access: string;
+        refresh: string;
+        user: {
+          id: number;
+          username: string;
+          email: string;
+          role: string;
+          first_name: string;
+          last_name: string;
+        };
+      }>("/auth/login/", {
+        username: formData.username,
+        password: formData.password,
+      });
+
+      // Stocker le token dans localStorage
+      localStorage.setItem("access", response.access);
+      localStorage.setItem("refresh", response.refresh);
+      
+      // Stocker les infos utilisateur si nécessaire
+      if (response.user) {
+        localStorage.setItem("user", JSON.stringify(response.user));
+      }
+
+      toast({
+        title: "Connexion réussie",
+        description: `Bienvenue ${response.user?.first_name || response.user?.username} !`,
+      });
+
+      // Redirection vers le dashboard selon le rôle
+      const userRole = response.user?.role || "student";
+      navigate(`/dashboard/${userRole}`);
+    } catch (err: any) {
+      const message =
+        typeof err?.message === "string"
+          ? err.message
+          : "Erreur lors de la connexion. Vérifiez vos identifiants.";
+      toast({
+        title: "Erreur de connexion",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -54,23 +96,25 @@ const Login = () => {
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
                 className="w-full mt-2 px-3 py-2 border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                disabled={isLoading}
               >
                 <option value="student">Étudiant</option>
                 <option value="professor">Professeur</option>
-                <option value="company">Entreprise</option>
+                <option value="gerant_entreprise">Gérant d'entreprise</option>
               </select>
             </div>
 
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Nom d'utilisateur</Label>
               <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="votre@email.com"
+                id="username"
+                type="text"
+                value={formData.username}
+                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                placeholder="votre_nom_utilisateur"
                 required
                 className="mt-2"
+                disabled={isLoading}
               />
             </div>
 
@@ -116,8 +160,9 @@ const Login = () => {
               type="submit"
               className="w-full bg-gradient-primary hover:opacity-90 text-white font-semibold py-3"
               size="lg"
+              disabled={isLoading}
             >
-              Se connecter
+              {isLoading ? "Connexion..." : "Se connecter"}
             </Button>
           </form>
         </Card>

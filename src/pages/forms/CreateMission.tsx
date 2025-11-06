@@ -28,7 +28,7 @@ const CreateMission = () => {
       title: "Mission créée avec succès !",
       description: `La mission "${formData.title}" a été assignée à ${formData.assignee}.`
     });
-    navigate('/dashboard/company');
+    navigate('/dashboard/gerant_entreprise');
   };
 
   const handleChange = (field: string, value: string) => {
@@ -41,7 +41,7 @@ const CreateMission = () => {
         <div className="flex items-center mb-6">
           <Button 
             variant="ghost" 
-            onClick={() => navigate('/dashboard/company')}
+            onClick={() => navigate('/dashboard/gerant_entreprise')}
             className="mr-4"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -166,7 +166,7 @@ const CreateMission = () => {
               <Button 
                 type="button" 
                 variant="outline" 
-                onClick={() => navigate('/dashboard/company')}
+                onClick={() => navigate('/dashboard/gerant_entreprise')}
               >
                 Annuler
               </Button>

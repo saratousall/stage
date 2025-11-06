@@ -8,17 +8,17 @@ const DashboardPage = () => {
 
   useEffect(() => {
     // Vérification que le rôle est valide
-    if (!role || !["student", "professor", "company"].includes(role)) {
+    if (!role || !["student", "professor", "gerant_entreprise"].includes(role)) {
       navigate("/login");
       return;
     }
   }, [role, navigate]);
 
-  if (!role || !["student", "professor", "company"].includes(role)) {
+  if (!role || !["student", "professor", "gerant_entreprise"].includes(role)) {
     return null;
   }
 
-  return <Dashboard userRole={role as "student" | "professor" | "company"} />;
+  return <Dashboard userRole={role as "student" | "professor" | "gerant_entreprise"} />;
 };
 
 export default DashboardPage;

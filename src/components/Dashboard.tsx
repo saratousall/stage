@@ -29,7 +29,7 @@ import {
 import { apiGet, DashboardStudentStats } from "@/lib/apiClient";
 
 interface DashboardProps {
-  userRole: "student" | "professor" | "company";
+  userRole: "student" | "professor" | "gerant_entreprise";
 }
 
 export const Dashboard = ({ userRole }: DashboardProps) => {
@@ -72,7 +72,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           { title: "Stages validés", value: "16", icon: CheckCircle, trend: "up" as const, trendValue: "+4 cette semaine" },
           { title: "Évaluations complétées", value: "12", icon: BookOpen, trend: "up" as const }
         ];
-      case "company":
+      case "gerant_entreprise":
         return [
           { title: "Offres actives", value: "6", icon: Building2, trend: "up" as const, trendValue: "+2 ce mois" },
           { title: "Candidatures reçues", value: "45", icon: Users, trend: "up" as const, trendValue: "+12 cette semaine" },
@@ -102,7 +102,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           { value: "evaluations", label: "Évaluations", icon: Star },
           { value: "reports", label: "Rapports", icon: FileText }
         ];
-      case "company":
+      case "gerant_entreprise":
         return [
           { value: "overview", label: "Vue d'ensemble", icon: TrendingUp },
           { value: "offers", label: "Offres", icon: Building2 },
@@ -315,7 +315,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
-      case "company-offers":
+      case "gerant_entreprise-offers":
         return (
           <div className="space-y-6">
             <div className="flex justify-between items-center">
@@ -359,7 +359,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
-      case "company-candidates":
+      case "gerant_entreprise-candidates":
         return (
           <div className="space-y-6">
             <h3 className="text-2xl font-semibold">Candidatures reçues</h3>
@@ -405,7 +405,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
-      case "company-missions":
+      case "gerant_entreprise-missions":
         return (
           <div className="space-y-6">
             <div className="flex justify-between items-center">
@@ -516,7 +516,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
-      case "company-reports":
+      case "gerant_entreprise-reports":
         return (
           <div className="space-y-6">
             <h3 className="text-2xl font-semibold">Consulter les rapports</h3>
@@ -549,7 +549,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
-      case "company-evaluations":
+      case "gerant_entreprise-evaluations":
         return (
           <div className="space-y-6">
             <h3 className="text-2xl font-semibold">Évaluer les stagiaires</h3>
@@ -597,6 +597,45 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           </div>
         );
 
+      case "gerant_entreprise-interns":
+        return (
+          <div className="space-y-6">
+            <h3 className="text-2xl font-semibold">Mes stagiaires</h3>
+            <div className="grid gap-4">
+              {[
+                { name: "Emma Laurent", position: "Développeur Full Stack", startDate: "1 Oct 2024", endDate: "31 Dec 2024", status: "active" },
+                { name: "Thomas Petit", position: "Designer UX/UI", startDate: "1 Sep 2024", endDate: "31 Dec 2024", status: "active" },
+                { name: "Marie Dubois", position: "Marketing Digital", startDate: "1 Nov 2024", endDate: "28 Feb 2025", status: "active" },
+                { name: "Paul Martin", position: "DevOps", startDate: "1 Aug 2024", endDate: "31 Oct 2024", status: "completed" }
+              ].map((intern, index) => (
+                <Card key={index} className="p-6 bg-gradient-card border-0">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-foreground">{intern.name}</h4>
+                      <p className="text-muted-foreground">{intern.position}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {intern.startDate} - {intern.endDate}
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Badge variant={intern.status === "active" ? "default" : "secondary"}>
+                        {intern.status === "active" ? "Actif" : "Terminé"}
+                      </Badge>
+                      <Button variant="ghost" size="sm" onClick={() => toast({ title: 'Profil consulté', description: `Consultation du profil de ${intern.name}` })}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => navigate(`/mission-details/${intern.name.replace(/\s+/g, '-').toLowerCase()}`)}>
+                        <FileText className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "gerant_entreprise-overview":
       default:
         return (
           <div className="space-y-6">
@@ -613,7 +652,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
                       } else if (userRole === "professor") {
                         setSelectedTab('evaluations');
                         toast({ title: 'Créer une évaluation', description: 'Renseignez une nouvelle évaluation.' });
-                      } else if (userRole === "company") {
+                      } else if (userRole === "gerant_entreprise") {
                         setSelectedTab('offers');
                         toast({ title: 'Créer une offre', description: 'Accédez à l\'onglet Offres.' });
                       }
@@ -721,7 +760,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
                       </>
                     )}
                     
-                    {userRole === "company" && (
+                    {userRole === "gerant_entreprise" && (
                       <>
                         <Button
                           className="w-full justify-start bg-gradient-primary"
@@ -801,7 +840,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
           { type: "meeting", title: "Suivi étudiant - Paul Bernard", status: "Programmé", priority: "medium" },
           { type: "report", title: "Bilan mensuel stages", status: "Brouillon", priority: "low" }
         ];
-      case "company":
+      case "gerant_entreprise":
         return [
           { type: "application", title: "Nouvelle candidature - Stage DevOps", status: "Nouveau", priority: "high" },
           { type: "mission", title: "Mission API REST - Emma Laurent", status: "En cours", priority: "medium" },
@@ -816,7 +855,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
   const roleNames = {
     student: "Étudiant",
     professor: "Professeur", 
-    company: "Entreprise"
+    gerant_entreprise: "Gérant d'entreprise"
   };
 
   const stats = getStatsForRole();
@@ -845,7 +884,7 @@ export const Dashboard = ({ userRole }: DashboardProps) => {
 
         {/* Tabbed Content */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className={`grid w-full ${userRole === 'company' ? 'grid-cols-7' : 'grid-cols-5'} mb-6`}>
+          <TabsList className={`grid w-full ${userRole === 'gerant_entreprise' ? 'grid-cols-7' : 'grid-cols-5'} mb-6`}>
             {tabs.map((tab) => {
               const IconComponent = tab.icon;
               return (

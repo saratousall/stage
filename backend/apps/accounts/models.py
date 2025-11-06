@@ -10,7 +10,7 @@ class User(AbstractUser):
     ROLE_CHOICES = [
         ('student', 'Étudiant'),
         ('professor', 'Professeur'),
-        ('company', 'Entreprise'),
+        ('gerant_entreprise', 'Gérant d\'entreprise'),
     ]
     
     role = models.CharField(
@@ -75,4 +75,8 @@ class User(AbstractUser):
     
     @property
     def is_company(self):
-        return self.role == 'company'
+        return self.role == 'gerant_entreprise'
+    
+    @property
+    def is_gerant_entreprise(self):
+        return self.role == 'gerant_entreprise'

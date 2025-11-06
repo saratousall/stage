@@ -7,7 +7,7 @@ import { GraduationCap, Users, Building2, ArrowLeft } from "lucide-react";
 import heroImage from "@/assets/hero-stages.jpg";
 
 const Index = () => {
-  const [selectedRole, setSelectedRole] = useState<"student" | "professor" | "company" | null>(null);
+  const [selectedRole, setSelectedRole] = useState<"student" | "professor" | "gerant_entreprise" | null>(null);
 
   if (selectedRole) {
     return (
@@ -148,7 +148,7 @@ const Index = () => {
               "Suivi des stagiaires",
               "Évaluations finales"
             ]}
-            onSelect={() => setSelectedRole("company")}
+            onSelect={() => setSelectedRole("gerant_entreprise")}
           />
         </div>
       </div>

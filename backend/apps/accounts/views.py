@@ -1,4 +1,5 @@
 from rest_framework import status, generics, permissions
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,6 +23,9 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     """
     Vue personnalisée pour l'obtention des tokens JWT
     """
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []  # Pas d'authentification requise pour le login
+    
     def post(self, request, *args, **kwargs):
         serializer = UserLoginSerializer(data=request.data)
         if serializer.is_valid():
@@ -42,6 +46,7 @@ class UserRegistrationView(APIView):
     Vue pour l'inscription des utilisateurs
     """
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []  # Pas d'authentification requise pour l'inscription
     
     def post(self, request):
         serializer = UserRegistrationSerializer(data=request.data)
@@ -186,7 +191,7 @@ def user_roles(request):
     roles = [
         {'value': 'student', 'label': 'Étudiant'},
         {'value': 'professor', 'label': 'Professeur'},
-        {'value': 'company', 'label': 'Entreprise'},
+        {'value': 'gerant_entreprise', 'label': 'Gérant d\'entreprise'},
     ]
     
     return Response(roles, status=status.HTTP_200_OK)

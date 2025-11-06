@@ -29,7 +29,7 @@ class Mission(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='missions',
-        limit_choices_to={'role': 'company'}
+        limit_choices_to={'role': 'gerant_entreprise'}
     )
     
     created_at = models.DateTimeField(auto_now_add=True)

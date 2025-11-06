@@ -21,7 +21,7 @@ const Register = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "student" as "student" | "professor" | "company",
+    role: "student" as "student" | "professor" | "gerant_entreprise",
     organization: "",
     // Champs Étudiant
     studentId: "",
@@ -91,13 +91,44 @@ const Register = () => {
       // Optionnel: organisation pour prof/company non encore utilisée côté backend
       // On pourrait l'envoyer dans un champ libre ou l'ignorer ici
 
-      await apiPost("/auth/register/", payload);
+      const response = await apiPost<{
+        access: string;
+        refresh: string;
+        user: {
+          id: number;
+          username: string;
+          email: string;
+          role: string;
+          first_name: string;
+          last_name: string;
+        };
+      }>("/auth/register/", payload);
 
-      toast({
-        title: "Inscription réussie",
-        description: "Votre compte a été créé. Connectez-vous pour accéder à votre espace.",
-      });
-      navigate("/login");
+      // Stocker le token dans localStorage
+      if (response.access) {
+        localStorage.setItem("access", response.access);
+        localStorage.setItem("refresh", response.refresh);
+        
+        // Stocker les infos utilisateur
+        if (response.user) {
+          localStorage.setItem("user", JSON.stringify(response.user));
+        }
+
+        toast({
+          title: "Inscription réussie",
+          description: `Bienvenue ${response.user?.first_name || response.user?.username} ! Vous êtes maintenant connecté.`,
+        });
+
+        // Redirection vers le dashboard selon le rôle
+        const userRole = response.user?.role || "student";
+        navigate(`/dashboard/${userRole}`);
+      } else {
+        toast({
+          title: "Inscription réussie",
+          description: "Votre compte a été créé. Connectez-vous pour accéder à votre espace.",
+        });
+        navigate("/login");
+      }
     } catch (err: any) {
       const message = typeof err?.message === 'string' ? err.message : "Erreur lors de l'inscription";
       toast({ title: "Erreur d'inscription", description: message, variant: "destructive" });
@@ -132,7 +163,7 @@ const Register = () => {
               >
                 <option value="student">Étudiant</option>
                 <option value="professor">Professeur</option>
-                <option value="company">Entreprise</option>
+                <option value="gerant_entreprise">Gérant d'entreprise</option>
               </select>
             </div>
 
@@ -233,7 +264,7 @@ const Register = () => {
               </div>
             )}
 
-            {(formData.role === "professor" || formData.role === "company") && (
+            {(formData.role === "professor" || formData.role === "gerant_entreprise") && (
               <div>
                 <Label htmlFor="organization">
                   {formData.role === "professor" ? "Établissement" : "Entreprise"}
@@ -242,7 +273,7 @@ const Register = () => {
                   id="organization"
                   value={formData.organization}
                   onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                  placeholder={formData.role === "professor" ? "Université Cheikh Anta Diop" : "Nom de votre entreprise"}
+                  placeholder={formData.role === "professor" ? "Université Cheikh Anta Diop" : "Nom de l'entreprise"}
                   required
                   className="mt-2"
                 />
