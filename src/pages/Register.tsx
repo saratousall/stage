@@ -91,44 +91,15 @@ const Register = () => {
       // Optionnel: organisation pour prof/company non encore utilisée côté backend
       // On pourrait l'envoyer dans un champ libre ou l'ignorer ici
 
-      const response = await apiPost<{
-        access: string;
-        refresh: string;
-        user: {
-          id: number;
-          username: string;
-          email: string;
-          role: string;
-          first_name: string;
-          last_name: string;
-        };
-      }>("/auth/register/", payload);
+      await apiPost("/auth/register/", payload);
 
-      // Stocker le token dans localStorage
-      if (response.access) {
-        localStorage.setItem("access", response.access);
-        localStorage.setItem("refresh", response.refresh);
-        
-        // Stocker les infos utilisateur
-        if (response.user) {
-          localStorage.setItem("user", JSON.stringify(response.user));
-        }
+      toast({
+        title: "Inscription réussie",
+        description: "Votre compte a été créé avec succès. Connectez-vous maintenant pour accéder à votre espace.",
+      });
 
-        toast({
-          title: "Inscription réussie",
-          description: `Bienvenue ${response.user?.first_name || response.user?.username} ! Vous êtes maintenant connecté.`,
-        });
-
-        // Redirection vers le dashboard selon le rôle
-        const userRole = response.user?.role || "student";
-        navigate(`/dashboard/${userRole}`);
-      } else {
-        toast({
-          title: "Inscription réussie",
-          description: "Votre compte a été créé. Connectez-vous pour accéder à votre espace.",
-        });
-        navigate("/login");
-      }
+      // Redirection vers la page de connexion
+      navigate("/login");
     } catch (err: any) {
       const message = typeof err?.message === 'string' ? err.message : "Erreur lors de l'inscription";
       toast({ title: "Erreur d'inscription", description: message, variant: "destructive" });
